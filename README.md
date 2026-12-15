@@ -257,4 +257,143 @@ interface IOrderSuccess {
     postData(order: IOrderRequest): Promise<IOrderSuccess>
   }
   ```
+
+### Слой представления (View)
+#### Класс "Header"
+  ##### Интерфейс для передачи в Component
+  ```ts
+  interface IHeader {
+    counter: number
+  }
+  ```
+  ##### Элементы
+    - Кнопка корзины
+    - Счетчик товаров в корзине
+
+  ##### Методы
+    - Сеттер счетчика
   
+  ```ts
+  class Header extends Component<IHeader> {
+    protected basketButton: HTMLButtonElement
+    protected counterElement: HTMLElement
+
+    set counter(value: number)
+  }
+  ```
+
+#### Класс "Gallery"
+  ##### Интерфейс для передачи в Component
+  ```ts
+  interface IGallery {
+    catalog: HTMLElement[]
+  }
+  ```
+  ##### Элементы
+    - Корневой элемент
+
+  ##### Методы
+    - Сеттер каталога
+
+  ```ts
+  class Gallery extends Component<IGallery> {
+    set catalog(elements: HTMLElement[])
+  }
+  ```
+
+#### Класс "Modal"
+  ##### Интерфейс для передачи в Component
+  ```ts
+  interface IModal {
+    content: HTMLElement,
+    isOpen: boolean
+  }
+  ```
+
+  ##### Элементы
+    - Кнопка закрытия модального окна
+    - Контейнер для контента
+
+  ##### Методы
+    - Сеттер контента
+    - Сеттер состояния модального окна (открыто или закрыто)
+  
+  ```ts
+  class Modal extends Component<IModal> {
+    protected closeButtonElement: HTMLButtonElement
+    protected contentContainerElement: HTMLElement
+
+    set content(element: HTMLElement)
+    set isOpen(value: boolean)
+  }
+  ```
+
+#### Класс "Basket"
+  ##### Интерфейс для передачи в Component
+  ```ts
+  interface IBasket {
+    basketList: HTMLElement[],
+    basketSum: number,
+    canOrder: boolean
+  }
+  ```
+
+  ##### Элементы
+    - Список элементов корзины
+    - Кнопка "Оформить"
+    - Элемент отображения суммы заказа
+
+  ##### Методы
+    - Сеттер списка элементов 
+    - Сеттер суммы заказа
+    - Сеттер кнопки оформить (disabled или нет)
+
+  ```ts
+  class Basket extends Component<IBasket> {
+    protected basketListElement: HTMLElement
+    protected basketButtonElement: HTMLButtonElement
+    protected basketSumElement: HTMLElement
+
+    set basketList(elements: HTMLElement[])
+    set basketSum(value: number)
+    set canOrder(value: boolean)
+  }
+  ```
+
+#### Класс "SuccessOrder"
+  ##### Интерфейс для передачи в Component
+  ```ts
+  interface ISuccessOrder {
+    orderSum: number
+  }
+  ```
+  ##### Элементы
+    - Элемент описания (Сумма заказа)
+    - Кнопка закрытия
+
+  ##### Методы
+    - Сеттер суммы заказа
+  
+  ```ts
+  class SuccessOrder extends Component<ISuccessOrder> {
+    protected orderDescriptionElement: HTMLElement
+    protected closeButtonElement: HTMLButtonElement
+
+    set orderSum(value: number)
+  }
+  ```
+
+
+
+### События
+#### Header
+  - Пользователь нажал на кнопку корзины в шапке <(header:basket-clicked)>
+
+#### Modal
+  - Пользователь нажал на кнопку закрытия модального окна <(modal:closed)>
+
+#### Basket
+  - Пользователь нажал на кнопку оформить <(basket:checkout-clicked)>
+
+#### SuccessOrder 
+  - Пользователь нажал на кнопку закрытия моадльного окна с уведомлением об успешном заказе <(success-order:closed)>  
