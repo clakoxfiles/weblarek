@@ -383,6 +383,148 @@ interface IOrderSuccess {
   }
   ```
 
+#### Абстрактный класс "Card"
+  ##### Интерфейс для передачи в Component
+  ```ts
+  interface ICard {
+      title: string,
+      price: number | null
+  }
+  ```
+
+  ##### Элементы
+    - Название карточки
+    - Цена карточки
+
+  ##### Методы
+    - Сеттер названия
+    - Сеттер цены
+
+  ##### Краткое описание
+    - Родительский класс для CardBasket и абстрактного суб-класса CardWithImage
+  
+  ```ts
+  abstract class Card<T> extends Component<T & ICard> {
+    protected titleElement: HTMLElement
+    protected priceElement: HTMLElement
+
+    set title(value: string)
+    set price(value: number | null)
+  }
+  ```
+
+#### Абстрактный класс "CardWithImage"
+  ##### Интерфейс для передачи в Card
+  ```ts
+  interface ICardWithImage {
+    image: string,
+    category: keyof typeof categoryMap
+  }
+  ```
+  ##### Элементы
+    - Картинка
+    - Категория
+
+  ##### Методы
+    - Сеттер картинки
+    - Сеттер категории и класса для соответствующего оформления категории
+
+  ##### Краткое описание
+    - Родительский класс для CardCatalog и CardPreview, который наследуется от Card
+  
+  ```ts
+  abstract class CardWithImage<T> extends Card<T & ICardWithImage> {
+    protected imageElement: HTMLImageElement
+    protected categoryElement: HTMLElement
+
+    set image(src: string)
+    set category(value: keyof typeof categoryMap)
+  }
+  ```
+
+#### Класс "CardBasket"
+  ##### Интерфейс для передачи в Card
+  ```ts
+  interface ICardBasket {
+    index: number
+  }
+  ```
+
+  ##### Интерфейс событий
+  ```ts
+  interface ICardBasketActions {
+    onClick(): void
+  }
+  ```
+
+  ##### Элементы
+    - Индекс товара в корзине
+    - Кнопка удаления товара
+
+  ##### Методы
+    - Сеттер индекса
+
+  ```ts
+  class CardBasket extends Card<ICardBasket> {
+    protected itemIndexElement: HTMLElement
+    protected deleteButtonElement: HTMLButtonElement
+
+    set index(value: number)
+  }
+  ```
+
+#### Класс "CardCatalog"
+  ##### Интерфейс событий
+  ```ts
+  interface ICardCatalogActions {
+    onClick(): void
+  }
+  ```
+
+  ##### Элементы
+    - Кнопка открытия подробной карточки
+
+#### Класс "CardPreview"
+  ##### Интерфейс для передачи в CardWithImage
+  ```ts
+  interface ICardPreview {
+    text: string
+  }
+  ```
+
+  ##### Интерфейс событий
+  ```ts
+  interface ICardPreviewActions {
+    onClick(): void
+  }
+  ```
+
+  ##### Элементы
+    - Элемент для текста - описания
+    - Кнопка "В корзину"
+
+  ##### Методы
+    - Сеттер текста
+
+  ```ts
+  class CardPreview extends CardWithImage<ICardPreview> {
+    protected textElement: HTMLElement
+    protected toBasketButton: HTMLButtonElement
+
+    set text(value: string)
+  }
+  ```
+
+#### Класс ""
+  ##### Интерфейс для передачи в
+  ```ts
+  ```
+  ##### Элементы
+    -
+  ##### Методы
+
+  ```ts
+  ```
 
 
 ### События
@@ -396,4 +538,13 @@ interface IOrderSuccess {
   - Пользователь нажал на кнопку оформить <(basket:checkout-clicked)>
 
 #### SuccessOrder 
-  - Пользователь нажал на кнопку закрытия моадльного окна с уведомлением об успешном заказе <(success-order:closed)>  
+  - Пользователь нажал на кнопку закрытия модального окна с уведомлением об успешном заказе <(success-order:closed)>  
+
+#### CardBasket
+  - Пользователь нажал на кнопку удаления товара из корзины <(card-basket:delete-clicked)>, данные: { id }.
+
+#### CardCatalog
+  - Пользователь нажал на карточку - открылось подробное отображение товара <(card-catalog:clicked)>, данные: { id }
+
+#### CardPreview
+  - Пользователь нажал на кнопку "В корзину" - <(card-preview:add-clicked)>, данные: { id }
