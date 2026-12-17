@@ -1,9 +1,10 @@
 import { Form } from "./Form";
 import { ensureElement } from "../../../utils/utils"
 import { IEvents } from "../../base/Events";
+import { TPayment } from "../../../types";
 
 interface IFormOrder {
-    payment: 'card' | 'cash' | '',
+    payment: TPayment,
     address: string
 }
 
@@ -19,13 +20,13 @@ export class FormOrder extends Form<IFormOrder> {
         this.cashButtonElement = ensureElement<HTMLButtonElement>('button[name="cash"]', this.container)
         this.addressElement = ensureElement<HTMLInputElement>('input[name="address"]', this.container)
 
-        const onPaymentClick = (payment: 'card' | 'cash'): void => events.emit('order:payment-clicked', {payment})
+        const onPaymentClick = (payment: 'card' | 'cash'): void => events.emit('order:payment-clicked', { payment })
 
         this.cardButtonElement.addEventListener('click', () => onPaymentClick('card'))
         this.cashButtonElement.addEventListener('click', () => onPaymentClick('cash'))
     }
 
-    set payment(value: 'card' | 'cash' | '') {
+    set payment(value: TPayment) {
         this.cardButtonElement.classList.toggle('button_alt-active', value === 'card')
         this.cashButtonElement.classList.toggle('button_alt-active', value === 'cash')
     }

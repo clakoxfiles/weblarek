@@ -515,17 +515,86 @@ interface IOrderSuccess {
   }
   ```
 
-#### Класс ""
-  ##### Интерфейс для передачи в
+#### Абстрактный класс "Form"
+  ##### Интерфейс для передачи в Component
   ```ts
+  interface IForm {
+    isValid: boolean,
+    errors: string
+  } 
   ```
   ##### Элементы
-    -
+    - Кнопка "Submit"
+    - Элемент отобрадения ошибок
+
   ##### Методы
+    - Сеттер переключения disabled состояния кнопки
+    - Сеттер ошибок
 
   ```ts
+  abstract class Form<T> extends Component<T & IForm> {
+    protected submitButtonElement: HTMLButtonElement
+    protected formErrorsElement: HTMLElement
+
+    set isValid(value: boolean)
+    set errors(value: string)
+  }
   ```
 
+#### Класс "FormOrder"
+  ##### Интерфейс для передачи в Form
+  ```ts
+  interface IFormOrder {
+    payment: TPayment,
+    address: string
+  }
+  ```
+  ##### Элементы
+    - Кнопка оплаты картой
+    - Кнопка оплаты наличными
+    = Поле адреса
+
+  ##### Методы
+    - Сеттер для переключения класса-модификатора для кнопок оплаты
+    - Сеттер адреса
+
+  ```ts
+  class FormOrder extends Form<IFormOrder> {
+    protected cardButtonElement: HTMLButtonElement
+    protected cashButtonElement: HTMLButtonElement
+    protected addressElement: HTMLInputElement
+
+    set payment(value: TPayment)
+    set address(value: string)
+  }
+  ```
+
+  #### Класс "FormContacts"
+  ##### Интерфейс для передачи в Form
+  ```ts
+  interface IFormContacts {
+    email: string,
+    phone: string
+  }
+  ```
+
+  ##### Элементы
+    - Поле e-mail
+    - Поле номера телефона
+
+  ##### Методы
+    - Сеттер e-mail
+    - Сеттер номера телефона
+
+  ```ts
+  class FormContacts extends Form<IFormContacts> {
+    protected emailElement: HTMLInputElement
+    protected phoneElement: HTMLInputElement
+
+    set email(value: string)
+    set phone(value: string)
+  }
+  ```
 
 ### События
 #### Header
@@ -548,3 +617,10 @@ interface IOrderSuccess {
 
 #### CardPreview
   - Пользователь нажал на кнопку "В корзину" - <(card-preview:add-clicked)>, данные: { id }
+
+#### Form
+  - Пользователь нажал на кнопку типа "Submit" - <(${order | contacts}:submitted)>
+  - Пользователь вводит данные в поля ввода - <(${order | contacts}:input)>, данные: { field: имя поле ввода, value: значение }
+
+#### FormOrder
+  - Пользователь нажал на кнопку выбора типа оплаты - <(order:payment-clicked)>, данные: { payment: тип оплаты (card | cash) }
