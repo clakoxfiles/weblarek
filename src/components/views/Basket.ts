@@ -13,7 +13,7 @@ export class Basket extends Component<IBasket> {
     protected basketButtonElement: HTMLButtonElement
     protected basketSumElement: HTMLElement
 
-    constructor(events: IEvents, container: HTMLElement) {
+    constructor(protected events: IEvents, container: HTMLElement) {
         super(container)
 
         this.basketListElement = ensureElement<HTMLElement>('.basket__list', this.container)

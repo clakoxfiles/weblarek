@@ -13,7 +13,7 @@ export class FormOrder extends Form<IFormOrder> {
     protected cashButtonElement: HTMLButtonElement
     protected addressElement: HTMLInputElement
 
-    constructor(events: IEvents, container: HTMLElement) {
+    constructor(protected events: IEvents, container: HTMLElement) {
         super(events, container)
 
         this.cardButtonElement = ensureElement<HTMLButtonElement>('button[name="card"]', this.container)

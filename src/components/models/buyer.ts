@@ -1,4 +1,5 @@
 import { IBuyer, ValidationErrors } from "../../types"
+import { IEvents } from '../base/Events'
 
 export class Buyer {
   private _buyerInfo: IBuyer = this.getCleanTemplate()
@@ -12,8 +13,11 @@ export class Buyer {
     }
   }
 
+  constructor(protected events: IEvents) {}
+
   setBuyerInfo(fieldsToChange: Partial<IBuyer>): void {
     this._buyerInfo = { ...this._buyerInfo, ...fieldsToChange }
+    this.events.emit('buyer:info-changed')
   }
 
   get buyerInfo(): IBuyer {
@@ -22,6 +26,7 @@ export class Buyer {
 
   cleanData(): void {
     this._buyerInfo = this.getCleanTemplate()
+    this.events.emit('buyer:info-changed')
   }
 
   validateData(): ValidationErrors {

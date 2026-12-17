@@ -11,7 +11,7 @@ export abstract class Form<T> extends Component<T & IForm> {
     protected submitButtonElement: HTMLButtonElement
     protected formErrorsElement: HTMLElement
 
-    constructor(events: IEvents, container: HTMLElement) {
+    constructor(protected events: IEvents, container: HTMLElement) {
         super(container)
 
         this.submitButtonElement = ensureElement<HTMLButtonElement>('.button[type="submit"]', this.container)
