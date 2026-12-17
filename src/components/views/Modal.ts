@@ -18,6 +18,7 @@ export class Modal extends Component<IModal> {
         this.contentContainerElement = ensureElement<HTMLElement>('.modal__content', this.container)
 
         this.closeButtonElement.addEventListener('click', () => this.events.emit('modal:closed'))
+        this.container.addEventListener('click', e => { if (e.target === this.container) this.events.emit('modal:closed') })
     }
 
     set content(element: HTMLElement) {
@@ -28,5 +29,3 @@ export class Modal extends Component<IModal> {
         this.container.classList.toggle('modal_active', value)
     }
 }
-
-// Реализовать закрытие по клику вне модального окна (слушатель)

@@ -20,7 +20,7 @@ export class FormOrder extends Form<IFormOrder> {
         this.cashButtonElement = ensureElement<HTMLButtonElement>('button[name="cash"]', this.container)
         this.addressElement = ensureElement<HTMLInputElement>('input[name="address"]', this.container)
 
-        const onPaymentClick = (payment: 'card' | 'cash'): void => events.emit('order:payment-clicked', { payment })
+        const onPaymentClick = (payment: TPayment): void => events.emit('order:payment-clicked', { payment })
 
         this.cardButtonElement.addEventListener('click', () => onPaymentClick('card'))
         this.cashButtonElement.addEventListener('click', () => onPaymentClick('cash'))

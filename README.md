@@ -488,7 +488,9 @@ interface IOrderSuccess {
   ##### Интерфейс для передачи в CardWithImage
   ```ts
   interface ICardPreview {
-    text: string
+    text: string,
+    canAddToCart: boolean,
+    buttonText: string
   }
   ```
 
@@ -505,13 +507,17 @@ interface IOrderSuccess {
 
   ##### Методы
     - Сеттер текста
+    - Сеттер состояния disabled кнопки (Если цена - Бесценно)
+    - Сеттер текста в кнопке
 
   ```ts
   class CardPreview extends CardWithImage<ICardPreview> {
     protected textElement: HTMLElement
-    protected toBasketButton: HTMLButtonElement
+    protected toBasketButtonElement: HTMLButtonElement
 
     set text(value: string)
+    set canAddToCart(value: boolean)
+    set buttonText(value: string)
   }
   ```
 
@@ -624,3 +630,7 @@ interface IOrderSuccess {
 
 #### FormOrder
   - Пользователь нажал на кнопку выбора типа оплаты - <(order:payment-clicked)>, данные: { payment: тип оплаты (card | cash) }
+
+### Презентер
+  Подход: один презентер в main.ts
+  
