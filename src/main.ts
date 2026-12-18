@@ -1,5 +1,7 @@
 import './scss/styles.scss';
 
+import { IBuyer } from './types';
+
 // Models
 import { Products } from './components/models/Products';
 import { Checkout } from './components/models/Checkout';
@@ -13,6 +15,9 @@ import { Basket } from './components/views/Basket';
 import { CardPreview } from './components/views/Card/CardPreview';
 import { CardBasket } from './components/views/Card/CardBasket';
 import { Header } from './components/views/Header';
+import { FormOrder } from './components/views/Form/FormOrder';
+import { FormContacts } from './components/views/Form/FormContacts';
+import { SuccessOrder } from './components/views/SuccessOrder';
 
 // EventEmitter
 import { EventEmitter } from './components/base/Events';
@@ -47,6 +52,9 @@ communication.getData()
 const header = new Header(events, ensureElement<HTMLElement>('.header'))
 const basket = new Basket(events, cloneTemplate<HTMLElement>('#basket'))
 const gallery = new Gallery(ensureElement<HTMLElement>('.gallery'))
+const orderForm = new FormOrder(events, cloneTemplate<HTMLElement>('#order'))
+const contactsForm = new FormContacts(events, cloneTemplate<HTMLElement>('#contacts'))
+const successOrder = new SuccessOrder(events, cloneTemplate<HTMLElement>('#success'))
 
 // Модальное окно
 const modal = new Modal(events, ensureElement<HTMLElement>('.modal'))
@@ -171,4 +179,96 @@ events.on('header:basket-clicked', () => {
 
 events.on('card-basket:delete-clicked', (product: IProduct) => {
   checkout.deleteProduct(product)
+})
+
+// Формы
+
+// Тип оплаты
+events.on('order:payment-clicked', (payment: Partial<IBuyer>) => {
+  buyer.setBuyerInfo(payment)
+})
+
+// Данные из инпутов
+const formTypes: string[] = ['order', 'contacts']
+
+formTypes.forEach(type => {
+  events.on(`${type}:input`, (inputData: {field: string, value: string}) => {
+    buyer.setBuyerInfo({ [inputData.field]: inputData.value })
+  })
+})
+
+function renderOrderForm(errorsList: Partial<Record<keyof IBuyer, string>>) {
+  let orderErrors
+  let isValid = false
+
+  if (!buyer.buyerInfo.payment) {
+    orderErrors = errorsList.payment
+  } else {
+    orderErrors = errorsList.address
+  }
+
+  if (!orderErrors) isValid = true
+
+  return orderForm.render({
+    payment: buyer.buyerInfo.payment,
+    address: buyer.buyerInfo.address,
+    errors: orderErrors,
+    isValid
+  })
+}
+
+function renderContactsForm(errorsList: Partial<Record<keyof IBuyer, string>>) {
+  let contactErrors
+  let isValid = false
+
+  if (!buyer.buyerInfo.email) {
+    contactErrors = errorsList.email
+  } else {
+    contactErrors = errorsList.phone
+  }
+
+  if (!contactErrors) isValid = true
+
+  return contactsForm.render({
+    email: buyer.buyerInfo.email,
+    phone: buyer.buyerInfo.phone,
+    errors: contactErrors,
+    isValid
+  })
+}
+
+events.on('buyer:info-changed', () => {
+  renderOrderForm(buyer.validateData())
+  renderContactsForm(buyer.validateData())
+})
+
+events.on('basket:checkout-clicked', () => {
+  modal.render({
+    content: renderOrderForm(buyer.validateData()),
+    isOpen: true
+  })
+})
+
+events.on('order:submitted', () => {
+  modal.render({
+    content: renderContactsForm(buyer.validateData()),
+    isOpen: true
+  })
+})
+
+// Успешный заказ
+events.on('contacts:submitted', () => {
+  modal.render({
+    content: successOrder.render({
+      orderSum: checkout.getSum()
+    }),
+  })
+})
+
+events.on('success-order:closed', () => {
+  buyer.cleanData()
+  checkout.cleanAll()
+  modal.render({
+    isOpen: false
+  })
 })
