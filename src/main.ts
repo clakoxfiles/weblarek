@@ -128,12 +128,8 @@ events.on('card-preview:add-clicked', () => {
 })
 
 // Изменение модели данных Корзины
-events.on('checkout:changed', () => {
-  header.render({
-    counter: checkout.getQuantity()
-  })
-
-  const basketCardsArray: HTMLElement[] = []
+function updateBasket() {
+    const basketCardsArray: HTMLElement[] = []
 
   checkout.productsInCheckout.forEach((product, i) => {
     const basketCard = new CardBasket(cloneTemplate<HTMLElement>('#card-basket'), {onClick() {
@@ -153,6 +149,16 @@ events.on('checkout:changed', () => {
       basketSum: checkout.getSum(),
       canOrder
   })
+}
+
+updateBasket() // До события checkout:changed для disabled на кнопке "Оформить" при старте
+
+events.on('checkout:changed', () => {
+  header.render({
+    counter: checkout.getQuantity()
+  })
+
+  updateBasket()
 })
 
 // Кнопка открытия корзины в хедере
