@@ -20,12 +20,11 @@ import { EventEmitter } from './components/base/Events';
 // API
 import { Api } from './components/base/Api';
 import { Communication } from './components/API/Communication';
-import { IOrderRequest, IProduct } from './types';
+import { IProduct } from './types';
 
 // Utils
 import { API_URL, CDN_URL, categoryMap } from './utils/constants';
 import { cloneTemplate, ensureElement } from './utils/utils';
-import { Card } from './components/views/Card/Card';
 
 const events = new EventEmitter()
 const products = new Products(events)
@@ -48,9 +47,6 @@ communication.getData()
 const header = new Header(events, ensureElement<HTMLElement>('.header'))
 const basket = new Basket(events, cloneTemplate<HTMLElement>('#basket'))
 const gallery = new Gallery(ensureElement<HTMLElement>('.gallery'))
-const preview = new CardPreview(cloneTemplate<HTMLElement>('#card-preview'), { onClick() {
-  events.emit('card-preview:add-clicked')
-}})
 
 // Модальное окно
 const modal = new Modal(events, ensureElement<HTMLElement>('.modal'))
@@ -84,9 +80,15 @@ events.on('card-catalog:clicked', (product: IProduct) => {
   products.inspectedProduct = product
 })
 
-function setPreviewCardText(product: IProduct): string {
-  const canAddToCart = product.price !== null
+events.on('product:inspected', () => {
+  const product = products.inspectedProduct
+  if (!product) return
 
+  const preview = new CardPreview(cloneTemplate<HTMLElement>('#card-preview'), { onClick() {
+    events.emit('card-preview:add-clicked')
+  }})
+
+  const canAddToCart = product.price !== null
   let buttonText
   if (!canAddToCart) {
     buttonText = 'Недоступно'
@@ -95,16 +97,6 @@ function setPreviewCardText(product: IProduct): string {
   } else {
     buttonText = 'Купить'
   }
-
-  return buttonText
-}
-
-events.on('product:inspected', () => {
-  const product = products.inspectedProduct
-  if (!product) return
-
-  const canAddToCart = product.price !== null
-  const buttonText = setPreviewCardText(product)
 
   modal.render({
     content: preview.render({
@@ -131,6 +123,8 @@ events.on('card-preview:add-clicked', () => {
   } else {
     checkout.addProduct(product)
   }
+  
+  modal.render({ isOpen: false })
 })
 
 // Изменение модели данных Корзины
@@ -158,17 +152,6 @@ events.on('checkout:changed', () => {
       basketList: basketCardsArray,
       basketSum: checkout.getSum(),
       canOrder
-  })
-
-  const product = products.inspectedProduct
-  if (!product) return
-
-  const canAddToCart = product.price !== null
-  const buttonText = setPreviewCardText(product)
-
-  preview.render({
-    canAddToCart,
-    buttonText
   })
 })
 
