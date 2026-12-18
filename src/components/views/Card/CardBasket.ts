@@ -2,7 +2,7 @@ import { ensureElement } from "../../../utils/utils"
 import { Card } from "./Card"
 
 interface ICardBasket {
-    index: number
+    index: string
 }
 
 interface ICardBasketActions {
@@ -22,7 +22,7 @@ export class CardBasket extends Card<ICardBasket> {
         this.deleteButtonElement.addEventListener('click', actions.onClick)
     }
 
-    set index(value: number) {
-        this.itemIndexElement.textContent = String(value)
+    set index(value: string) {
+        this.itemIndexElement.textContent = value
     }
 }
