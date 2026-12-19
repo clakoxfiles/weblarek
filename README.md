@@ -266,6 +266,14 @@ interface IOrderSuccess {
     counter: number
   }
   ```
+
+  ##### Конструктор
+    - events: IEvents - брокер событий
+    - container: HTMLElement - корневой элемент хедера
+  ```ts
+  constructor(events: IEvents, container: HTMLElement)
+  ```
+
   ##### Элементы
     - Кнопка корзины
     - Счетчик товаров в корзине
@@ -289,6 +297,13 @@ interface IOrderSuccess {
     catalog: HTMLElement[]
   }
   ```
+
+  ##### Конструктор
+    - container: HTMLElement - корневой элемент галереи (каталога карточек)
+  ```ts
+  constructor(container: HTMLElement)
+  ```
+
   ##### Элементы
     - Корневой элемент
 
@@ -308,6 +323,13 @@ interface IOrderSuccess {
     content: HTMLElement,
     isOpen: boolean
   }
+  ```
+
+  ##### Конструктор
+    - events: IEvents - брокер событий
+    - container: HTMLElement - корневой элемент модального окна
+  ```ts
+  constructor(events: IEvents, container: HTMLElement)
   ```
 
   ##### Элементы
@@ -336,6 +358,13 @@ interface IOrderSuccess {
     basketSum: number,
     canOrder: boolean
   }
+  ```
+
+  ##### Конструктор
+    - events: IEvents - брокер событий
+    - container: HTMLElement - шаблон корзины
+  ```ts
+  constructor(events: IEvents, container: HTMLElement)
   ```
 
   ##### Элементы
@@ -367,6 +396,14 @@ interface IOrderSuccess {
     orderSum: number
   }
   ```
+
+  ##### Конструктор
+    - events: IEvents - брокер событий
+    - container: HTMLElement - шаблон успешного заказа
+  ```ts
+  constructor(events: IEvents, container: HTMLElement)
+  ```
+
   ##### Элементы
     - Элемент описания (Сумма заказа)
     - Кнопка закрытия
@@ -390,6 +427,12 @@ interface IOrderSuccess {
       title: string,
       price: number | null
   }
+  ```
+
+  ##### Конструктор
+    - container: HTMLElement - корневой элемент карточки
+  ```ts
+  constructor(container: HTMLElement)
   ```
 
   ##### Элементы
@@ -421,6 +464,13 @@ interface IOrderSuccess {
     category: keyof typeof categoryMap
   }
   ```
+
+  ##### Конструктор
+    - container: HTMLElement - корневой элемент карточки
+  ```ts
+  constructor(container: HTMLElement)
+  ```
+
   ##### Элементы
     - Картинка
     - Категория
@@ -446,7 +496,7 @@ interface IOrderSuccess {
   ##### Интерфейс для передачи в Card
   ```ts
   interface ICardBasket {
-    index: number
+    index: string
   }
   ```
 
@@ -455,6 +505,13 @@ interface IOrderSuccess {
   interface ICardBasketActions {
     onClick(): void
   }
+  ```
+
+  ##### Конструктор
+    - container: HTMLElement - шаблон карточки в корзине
+    - actions: ICardBasketActions - объект с обработчиком клика по кнопке удаления
+  ```ts
+  constructor(container: HTMLElement, actions: ICardBasketActions)
   ```
 
   ##### Элементы
@@ -469,7 +526,7 @@ interface IOrderSuccess {
     protected itemIndexElement: HTMLElement
     protected deleteButtonElement: HTMLButtonElement
 
-    set index(value: number)
+    set index(value: string)
   }
   ```
 
@@ -481,8 +538,18 @@ interface IOrderSuccess {
   }
   ```
 
+  ##### Конструктор
+    - container: HTMLElement - шаблон карточки каталога
+    - actions: ICardCatalogActions - объект с обработчиком клика по карточке
+  ```ts
+  constructor(container: HTMLElement, actions: ICardCatalogActions)
+  ```
+
   ##### Элементы
     - Кнопка открытия подробной карточки
+
+  ##### Методы
+    - Наследует все от CardWithImage
 
 #### Класс "CardPreview"
   ##### Интерфейс для передачи в CardWithImage
@@ -499,6 +566,13 @@ interface IOrderSuccess {
   interface ICardPreviewActions {
     onClick(): void
   }
+  ```
+
+  ##### Конструктор
+    - container: HTMLElement - шаблон подробной карточки
+    - actions: ICardPreviewActions - объект с обработчиком клика по кнопке покупки
+  ```ts
+  constructor(container: HTMLElement, actions: ICardPreviewActions)
   ```
 
   ##### Элементы
@@ -529,6 +603,14 @@ interface IOrderSuccess {
     errors: string
   } 
   ```
+
+  ##### Конструктор
+    - events: IEvents - брокер событий
+    - container: HTMLFormElement - корневой элемент формы
+  ```ts
+  constructor(events: IEvents, container: HTMLFormElement)
+  ```
+
   ##### Элементы
     - Кнопка "Submit"
     - Элемент отобрадения ошибок
@@ -555,6 +637,14 @@ interface IOrderSuccess {
     address: string
   }
   ```
+
+  ##### Конструктор
+    - events: IEvents - брокер событий
+    - container: HTMLFormElement - шаблон формы заказа
+  ```ts
+  constructor(events: IEvents, container: HTMLFormElement)
+  ```
+
   ##### Элементы
     - Кнопка оплаты картой
     - Кнопка оплаты наличными
@@ -584,6 +674,13 @@ interface IOrderSuccess {
   }
   ```
 
+  ##### Конструктор
+    - events: IEvents - брокер событий
+    - container: HTMLFormElement - шаблон формы контактов
+  ```ts
+  constructor(events: IEvents, container: HTMLFormElement)
+  ```
+
   ##### Элементы
     - Поле e-mail
     - Поле номера телефона
@@ -603,6 +700,16 @@ interface IOrderSuccess {
   ```
 
 ### События
+#### Products
+  - Изменился массив товаров каталога <(products:changed)>
+  - Изменился товар для подробного отображения <(product:inspected)>
+
+#### Checkout
+  - Изменилось содержимое корзины <(checkout:changed)>
+
+#### Buyer
+  - Изменились данные покупателя <(buyer:info-changed)>
+
 #### Header
   - Пользователь нажал на кнопку корзины в шапке <(header:basket-clicked)>
 
@@ -616,13 +723,13 @@ interface IOrderSuccess {
   - Пользователь нажал на кнопку закрытия модального окна с уведомлением об успешном заказе <(success-order:closed)>  
 
 #### CardBasket
-  - Пользователь нажал на кнопку удаления товара из корзины <(card-basket:delete-clicked)>, данные: { id }.
+  - Пользователь нажал на кнопку удаления товара из корзины <(card-basket:delete-clicked)>, данные: Объект товара (IProduct).
 
 #### CardCatalog
-  - Пользователь нажал на карточку - открылось подробное отображение товара <(card-catalog:clicked)>, данные: { id }
+  - Пользователь нажал на карточку - открылось подробное отображение товара <(card-catalog:clicked)>, данные: Объект товара (IProduct).
 
 #### CardPreview
-  - Пользователь нажал на кнопку "В корзину" - <(card-preview:add-clicked)>, данные: { id }
+  - Пользователь нажал на кнопку "В корзину" - <(card-preview:add-clicked)>
 
 #### Form
   - Пользователь нажал на кнопку типа "Submit" - <(${order | contacts}:submitted)>
