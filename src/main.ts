@@ -1,6 +1,6 @@
 import './scss/styles.scss';
 
-import { IBuyer } from './types';
+import { IBuyer, IOrderRequest, IProduct } from './types';
 
 // Models
 import { Products } from './components/models/Products';
@@ -25,7 +25,6 @@ import { EventEmitter } from './components/base/Events';
 // API
 import { Api } from './components/base/Api';
 import { Communication } from './components/API/Communication';
-import { IProduct } from './types';
 
 // Utils
 import { API_URL, CDN_URL, categoryMap } from './utils/constants';
@@ -159,7 +158,7 @@ function updateBasket() {
   })
 }
 
-updateBasket() // До события checkout:changed для disabled на кнопке "Оформить" при старте
+updateBasket() // До события checkout:changed для disabled на кнопке "Оформить" при первом открытии корзины
 
 events.on('checkout:changed', () => {
   header.render({
@@ -257,17 +256,29 @@ events.on('order:submitted', () => {
 })
 
 // Успешный заказ
-events.on('contacts:submitted', () => {
-  modal.render({
-    content: successOrder.render({
-      orderSum: checkout.getSum()
-    }),
-  })
+events.on('contacts:submitted', async () => {
+  const buyerInfo = buyer.buyerInfo
+  const productsIds = checkout.productsInCheckout.map(product => product.id)
+
+  const orderInfo: IOrderRequest = {...buyerInfo, total: checkout.getSum(), items: productsIds}
+
+  try {
+    const post = await communication.postData(orderInfo)
+
+    modal.render({
+      content: successOrder.render({
+      orderSum: post.total
+      }),
+    })
+
+    buyer.cleanData()
+    checkout.cleanAll()
+  } catch(error) {
+      console.error('Ошибка при отправке созданного заказа на сервер', error)
+  }
 })
 
 events.on('success-order:closed', () => {
-  buyer.cleanData()
-  checkout.cleanAll()
   modal.render({
     isOpen: false
   })
