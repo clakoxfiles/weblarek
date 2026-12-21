@@ -3,7 +3,7 @@ import { ensureElement } from "../../../utils/utils"
 
 interface ICard {
     title: string,
-    price: number | null
+    price: string
 }
 
 export abstract class Card<T> extends Component<T & ICard> {
@@ -21,11 +21,13 @@ export abstract class Card<T> extends Component<T & ICard> {
         this.titleElement.textContent = value
     }
 
-    set price(value: number | null) {
-        if (value === null) {
-            this.priceElement.textContent = `Бесценно` 
-        } else {
-            this.priceElement.textContent = `${value} синапсов`
-        }
+    set price(value: string) {
+        // if (value === null) {
+        //     this.priceElement.textContent = `Бесценно` 
+        // } else {
+        //     this.priceElement.textContent = `${value} синапсов`
+        // }
+
+        this.priceElement.textContent = `${value}`
     }
 }

@@ -21,7 +21,7 @@ export class Buyer {
   }
 
   get buyerInfo(): IBuyer {
-    return this._buyerInfo
+    return { ...this._buyerInfo }
   }
 
   cleanData(): void {

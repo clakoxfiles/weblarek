@@ -20,7 +20,7 @@ export class Basket extends Component<IBasket> {
         this.basketButtonElement = ensureElement<HTMLButtonElement>('.basket__button', this.container)
         this.basketSumElement = ensureElement<HTMLElement>('.basket__price', this.container)
 
-        this.basketButtonElement.addEventListener('click', () => events.emit('basket:checkout-clicked'))
+        this.basketButtonElement.addEventListener('click', () => this.events.emit('basket:checkout-clicked'))
     }
 
     set basketList(elements: HTMLElement[]) {

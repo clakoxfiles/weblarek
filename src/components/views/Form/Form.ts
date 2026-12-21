@@ -21,13 +21,13 @@ export abstract class Form<T> extends Component<T & IForm> {
 
         this.container.addEventListener('submit', (e) => {
             e.preventDefault()
-            events.emit(`${formName}:submitted`)
+            this.events.emit(`${formName}:submitted`)
         })
 
         this.container.addEventListener('input', (e) => {
             if (!(e.target instanceof HTMLInputElement)) return
 
-            events.emit(`${formName}:input`, { field: e.target.name, value: e.target.value })
+            this.events.emit(`${formName}:input`, { field: e.target.name, value: e.target.value })
         })
     }
 

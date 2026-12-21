@@ -7,7 +7,7 @@ export class Checkout {
   constructor(protected events: IEvents) {}
 
   get productsInCheckout(): IProduct[] {
-    return this._productsInCheckout
+    return [...this._productsInCheckout]
   }
 
   addProduct (product: IProduct): void {

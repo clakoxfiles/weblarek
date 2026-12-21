@@ -28,7 +28,7 @@ import { Communication } from './components/API/Communication';
 
 // Utils
 import { API_URL, CDN_URL, categoryMap } from './utils/constants';
-import { cloneTemplate, ensureElement } from './utils/utils';
+import { cloneTemplate, ensureElement, formatPrice } from './utils/utils';
 
 const events = new EventEmitter()
 const products = new Products(events)
@@ -74,7 +74,7 @@ events.on('products:changed', () => {
 
     cardsArray.push(card.render({
       title: product.title,
-      price: product.price,
+      price: formatPrice(product.price),
       image: `${CDN_URL}${product.image}`,
       category: product.category as keyof typeof categoryMap
     }))
@@ -108,7 +108,7 @@ events.on('product:inspected', () => {
   modal.render({
     content: preview.render({
       title: product.title,
-      price: product.price,
+      price: formatPrice(product.price),
       image: `${CDN_URL}${product.image}`,
       category: product.category as keyof typeof categoryMap,
       text: product.description,
@@ -145,7 +145,7 @@ function updateBasket() {
 
     basketCardsArray.push(basketCard.render({
       title: product.title,
-      price: product.price,
+      price: formatPrice(product.price),
       index: String(i + 1)
     }))
   })

@@ -13,7 +13,7 @@ export class Products {
   }
 
   get allProducts(): IProduct[] {
-    return this._allProducts
+    return [...this._allProducts]
   }
 
   set inspectedProduct(product: IProduct | null) {
@@ -26,7 +26,7 @@ export class Products {
   }
 
   getProductById(id: string): IProduct | undefined {
-    const product = this.allProducts.find(item => item.id === id)
+    const product = this._allProducts.find(item => item.id === id)
     return product
   }
 }

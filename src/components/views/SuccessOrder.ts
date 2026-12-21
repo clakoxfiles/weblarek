@@ -16,7 +16,7 @@ export class SuccessOrder extends Component<ISuccessOrder> {
         this.orderDescriptionElement = ensureElement<HTMLElement>('.order-success__description', this.container)
         this.closeButtonElement = ensureElement<HTMLButtonElement>('.order-success__close', this.container)
 
-        this.closeButtonElement.addEventListener('click', () => events.emit('success-order:closed'))
+        this.closeButtonElement.addEventListener('click', () => this.events.emit('success-order:closed'))
     }
 
     set orderSum(value: number) {
