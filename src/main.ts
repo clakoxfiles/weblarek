@@ -1,6 +1,6 @@
 import './scss/styles.scss';
 
-import { IBuyer, IOrderRequest, IProduct } from './types';
+import { IBuyer, IOrderRequest, IProduct, ValidationErrors } from './types';
 
 // Models
 import { Products } from './components/models/Products';
@@ -27,7 +27,7 @@ import { Api } from './components/base/Api';
 import { Communication } from './components/API/Communication';
 
 // Utils
-import { API_URL, CDN_URL, categoryMap } from './utils/constants';
+import { API_URL, CDN_URL } from './utils/constants';
 import { cloneTemplate, ensureElement, formatPrice } from './utils/utils';
 
 const events = new EventEmitter()
@@ -39,14 +39,6 @@ const buyer = new Buyer(events)
 const api = new Api(API_URL)
 const communication = new Communication(api)
 
-communication.getData()
-  .then(responce => {
-    products.allProducts = responce.items
-  })
-  .catch(error => {
-    console.error('Ошибка при получении товаров с сервера:', error)
-  })
-
 // Основные View
 const header = new Header(events, ensureElement<HTMLElement>('.header'))
 const basket = new Basket(events, cloneTemplate<HTMLElement>('#basket'))
@@ -54,6 +46,7 @@ const gallery = new Gallery(ensureElement<HTMLElement>('.gallery'))
 const orderForm = new FormOrder(events, cloneTemplate<HTMLElement>('#order'))
 const contactsForm = new FormContacts(events, cloneTemplate<HTMLElement>('#contacts'))
 const successOrder = new SuccessOrder(events, cloneTemplate<HTMLElement>('#success'))
+const preview = new CardPreview(events, cloneTemplate<HTMLElement>('#card-preview'))
 
 // Модальное окно
 const modal = new Modal(events, ensureElement<HTMLElement>('.modal'))
@@ -65,19 +58,17 @@ events.on('modal:closed', () => {
 
 // Каталог
 events.on('products:changed', () => {
-  const cardsArray: HTMLElement[] = []
-
-  products.allProducts.forEach(product => {
+  const cardsArray: HTMLElement[] = products.allProducts.map(product => {
     const card = new CardCatalog(cloneTemplate<HTMLElement>('#card-catalog'), { onClick() {
       events.emit('card-catalog:clicked', product)
     }})
 
-    cardsArray.push(card.render({
+    return card.render({
       title: product.title,
       price: formatPrice(product.price),
       image: `${CDN_URL}${product.image}`,
-      category: product.category as keyof typeof categoryMap
-    }))
+      category: product.category
+    })
   })
   gallery.render({ catalog: cardsArray })
 })
@@ -90,10 +81,6 @@ events.on('card-catalog:clicked', (product: IProduct) => {
 events.on('product:inspected', () => {
   const product = products.inspectedProduct
   if (!product) return
-
-  const preview = new CardPreview(cloneTemplate<HTMLElement>('#card-preview'), { onClick() {
-    events.emit('card-preview:add-clicked')
-  }})
 
   const canAddToCart = product.price !== null
   let buttonText
@@ -110,7 +97,7 @@ events.on('product:inspected', () => {
       title: product.title,
       price: formatPrice(product.price),
       image: `${CDN_URL}${product.image}`,
-      category: product.category as keyof typeof categoryMap,
+      category: product.category,
       text: product.description,
       buttonText,
       canAddToCart
@@ -121,7 +108,7 @@ events.on('product:inspected', () => {
 
 // Корзина
 // Добавление товара через кнопку в карточке-превью
-events.on('card-preview:add-clicked', () => {
+events.on('card-preview:button-clicked', () => {
   const product = products.inspectedProduct
   if (!product) return
 
@@ -136,18 +123,16 @@ events.on('card-preview:add-clicked', () => {
 
 // Изменение модели данных Корзины
 function updateBasket() {
-    const basketCardsArray: HTMLElement[] = []
-
-  checkout.productsInCheckout.forEach((product, i) => {
+  const basketCardsArray: HTMLElement[] =  checkout.productsInCheckout.map((product, i) => {
     const basketCard = new CardBasket(cloneTemplate<HTMLElement>('#card-basket'), {onClick() {
       events.emit('card-basket:delete-clicked', product)
     },})
 
-    basketCardsArray.push(basketCard.render({
+    return basketCard.render({
       title: product.title,
       price: formatPrice(product.price),
       index: String(i + 1)
-    }))
+    })
   })
 
   const canOrder = basketCardsArray.length > 0
@@ -189,56 +174,44 @@ events.on('order:payment-clicked', (payment: Partial<IBuyer>) => {
 
 // Данные из инпутов
 const formTypes: string[] = ['order', 'contacts']
+const inputFields = ['address', 'email', 'phone'] as const
 
 formTypes.forEach(type => {
   events.on(`${type}:input`, (inputData: {field: string, value: string}) => {
-    buyer.setBuyerInfo({ [inputData.field]: inputData.value })
+    const field = inputFields.find(name => name === inputData.field)
+    if (!field) return
+
+    buyer.setBuyerInfo({ [field]: inputData.value })
   })
 })
 
-function renderOrderForm(errorsList: Partial<Record<keyof IBuyer, string>>) {
-  let orderErrors
-  let isValid = false
-
-  if (!buyer.buyerInfo.payment) {
-    orderErrors = errorsList.payment
-  } else {
-    orderErrors = errorsList.address
-  }
-
-  if (!orderErrors) isValid = true
+function renderOrderForm(errorsList: ValidationErrors) {
+  const errors = errorsList.payment || errorsList.address
 
   return orderForm.render({
     payment: buyer.buyerInfo.payment,
     address: buyer.buyerInfo.address,
-    errors: orderErrors,
-    isValid
+    errors,
+    isValid: !errors
   })
 }
 
-function renderContactsForm(errorsList: Partial<Record<keyof IBuyer, string>>) {
-  let contactErrors
-  let isValid = false
-
-  if (!buyer.buyerInfo.email) {
-    contactErrors = errorsList.email
-  } else {
-    contactErrors = errorsList.phone
-  }
-
-  if (!contactErrors) isValid = true
+function renderContactsForm(errorsList: ValidationErrors) {
+  const errors = errorsList.email || errorsList.phone
 
   return contactsForm.render({
     email: buyer.buyerInfo.email,
     phone: buyer.buyerInfo.phone,
-    errors: contactErrors,
-    isValid
+    errors,
+    isValid: !errors
   })
 }
 
 events.on('buyer:info-changed', () => {
-  renderOrderForm(buyer.validateData())
-  renderContactsForm(buyer.validateData())
+  const errorsList = buyer.validateData()
+
+  renderOrderForm(errorsList)
+  renderContactsForm(errorsList)
 })
 
 events.on('basket:checkout-clicked', () => {
@@ -269,6 +242,7 @@ events.on('contacts:submitted', async () => {
       content: successOrder.render({
       orderSum: post.total
       }),
+      isOpen: true
     })
 
     buyer.cleanData()
@@ -283,3 +257,10 @@ events.on('success-order:closed', () => {
     isOpen: false
   })
 })
+
+try {
+  const response = await communication.getData()
+  products.allProducts = response.items
+} catch(error) {
+  console.error('Ошибка при получении товаров с сервера:', error)
+}

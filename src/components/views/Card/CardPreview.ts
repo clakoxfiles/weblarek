@@ -1,4 +1,5 @@
 import { ensureElement } from "../../../utils/utils"
+import { IEvents } from "../../base/Events"
 import { CardWithImage } from "./CardWithImage"
 
 interface ICardPreview {
@@ -7,20 +8,16 @@ interface ICardPreview {
     buttonText: string
 }
 
-interface ICardPreviewActions {
-    onClick(): void
-}
-
 export class CardPreview extends CardWithImage<ICardPreview> {
     protected textElement: HTMLElement
     protected toBasketButtonElement: HTMLButtonElement
 
-    constructor(container: HTMLElement, actions: ICardPreviewActions) {
+    constructor(protected events: IEvents, container: HTMLElement) {
         super(container)
 
         this.textElement = ensureElement<HTMLElement>('.card__text', this.container)
         this.toBasketButtonElement = ensureElement<HTMLButtonElement>('.card__button', this.container)
-        this.toBasketButtonElement.addEventListener('click', actions.onClick)
+        this.toBasketButtonElement.addEventListener('click', () => this.events.emit('card-preview:button-clicked'))
     }
 
     set text(value: string) {

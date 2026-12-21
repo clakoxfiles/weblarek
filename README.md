@@ -18,6 +18,12 @@ https://github.com/clakoxfiles/weblarek
 - src/utils/utils.ts — файл с утилитами
 
 ## Установка и запуск
+Перед запуском создайте в корне проекта файл `.env` и укажите адрес сервера API:
+
+```
+VITE_API_ORIGIN=https://larek-api.nomoreparties.co
+```
+
 Для установки и запуска проекта необходимо выполнить команды
 
 ```
@@ -109,7 +115,7 @@ type TPayment = 'card' | 'cash' | ''
 ```
 
 ##### Тип валидации
-Берет ключи и типы значений из интерфейса IBuyer, но делает их необязательными
+Берет ключи из интерфейса IBuyer, но делает их необязательными. Значения - строковые сообщения
 ```ts
 type ValidationErrors = Partial<Record<keyof IBuyer, string>>
 ```
@@ -166,6 +172,13 @@ interface IOrderSuccess {
   ##### Коллекции для хранения данных (Без доступа снаружи):
     - Массив товаров: Интерфейс "Товар"[]
     - Выбранная карточка: Интерфейс "Товар" | null
+
+  ##### Конструктор
+    - events: IEvents - брокер событий
+  ```ts
+  constructor(events: IEvents)
+  ```
+
   ##### Методы
     - Сохранение массива товаров (Эмит события products:changed)
     - Получение массива товаров
@@ -191,6 +204,13 @@ interface IOrderSuccess {
 #### Класс "Корзина"
   ##### Коллекции для хранения данных (Без доступа снаружи):
     - Массив товаров: Интерфейс "Товар"[]
+
+  ##### Конструктор
+    - events: IEvents - брокер событий
+  ```ts
+  constructor(events: IEvents)
+  ```
+
   ##### Методы
     - Получение массива товаров в корзине
     - Добавить товар (Эмит события checkout:changed)
@@ -220,6 +240,13 @@ interface IOrderSuccess {
 #### Класс "Покупатель"
   ##### Коллекции для хранения данных (Без доступа снаружи):
     - Объект данных о покупателе: Интерфейс "Покупатель"
+
+  ##### Конструктор
+    - events: IEvents - брокер событий
+  ```ts
+  constructor(events: IEvents)
+  ```
+
   ##### Методы
     - Сохранение данных о покупателе (Эмит события buyer:info-changed)
     - Получение данных о покупателе
@@ -425,7 +452,7 @@ interface IOrderSuccess {
   ```ts
   interface ICard {
       title: string,
-      price: number | null
+      price: string
   }
   ```
 
@@ -452,7 +479,7 @@ interface IOrderSuccess {
     protected priceElement: HTMLElement
 
     set title(value: string)
-    set price(value: number | null)
+    set price(value: string)
   }
   ```
 
@@ -461,7 +488,7 @@ interface IOrderSuccess {
   ```ts
   interface ICardWithImage {
     image: string,
-    category: keyof typeof categoryMap
+    category: string
   }
   ```
 
@@ -488,7 +515,7 @@ interface IOrderSuccess {
     protected categoryElement: HTMLElement
 
     set image(src: string)
-    set category(value: keyof typeof categoryMap)
+    set category(value: string)
   }
   ```
 
@@ -561,23 +588,16 @@ interface IOrderSuccess {
   }
   ```
 
-  ##### Интерфейс событий
-  ```ts
-  interface ICardPreviewActions {
-    onClick(): void
-  }
-  ```
-
   ##### Конструктор
+    - events: IEvents - брокер событий
     - container: HTMLElement - шаблон подробной карточки
-    - actions: ICardPreviewActions - объект с обработчиком клика по кнопке покупки
   ```ts
-  constructor(container: HTMLElement, actions: ICardPreviewActions)
+  constructor(events: IEvents, container: HTMLElement)
   ```
 
   ##### Элементы
     - Элемент для текста - описания
-    - Кнопка "В корзину"
+    - Кнопка "В корзину" или "Удалить из корзины"
 
   ##### Методы
     - Сеттер текста
@@ -729,7 +749,7 @@ interface IOrderSuccess {
   - Пользователь нажал на карточку - открылось подробное отображение товара <(card-catalog:clicked)>, данные: Объект товара (IProduct).
 
 #### CardPreview
-  - Пользователь нажал на кнопку "В корзину" - <(card-preview:add-clicked)>
+  - Пользователь нажал на кнопку "В корзину" - <(card-preview:button-clicked)>
 
 #### Form
   - Пользователь нажал на кнопку типа "Submit" - <(${order | contacts}:submitted)>

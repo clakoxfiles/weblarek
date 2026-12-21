@@ -22,12 +22,6 @@ export abstract class Card<T> extends Component<T & ICard> {
     }
 
     set price(value: string) {
-        // if (value === null) {
-        //     this.priceElement.textContent = `Бесценно` 
-        // } else {
-        //     this.priceElement.textContent = `${value} синапсов`
-        // }
-
         this.priceElement.textContent = `${value}`
     }
 }

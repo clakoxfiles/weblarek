@@ -4,7 +4,7 @@ import { categoryMap } from "../../../utils/constants";
 
 interface ICardWithImage {
     image: string,
-    category: keyof typeof categoryMap
+    category: string
 }
 
 export abstract class CardWithImage<T> extends Card<T & ICardWithImage> {
@@ -22,8 +22,11 @@ export abstract class CardWithImage<T> extends Card<T & ICardWithImage> {
         this.imageElement.setAttribute('src', src)
     }
 
-    set category(value: keyof typeof categoryMap) {
-        const categoryClass = categoryMap[value]
+    set category(value: string) {
+        const categoryClass = Object.hasOwn(categoryMap, value)
+            ? categoryMap[value as keyof typeof categoryMap]
+            : categoryMap['другое']
+
         const allClassesArray = Object.values(categoryMap)
         
         this.categoryElement.textContent = value
