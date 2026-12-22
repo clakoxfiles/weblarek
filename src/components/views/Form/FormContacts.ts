@@ -11,7 +11,7 @@ export class FormContacts extends Form<IFormContacts> {
     protected emailElement: HTMLInputElement
     protected phoneElement: HTMLInputElement
 
-    constructor(protected events: IEvents, container: HTMLElement) {
+    constructor(events: IEvents, container: HTMLElement) {
         super(events, container)
 
         this.emailElement = ensureElement<HTMLInputElement>('input[name="email"]', this.container)

@@ -120,6 +120,11 @@ type TPayment = 'card' | 'cash' | ''
 type ValidationErrors = Partial<Record<keyof IBuyer, string>>
 ```
 
+##### Тип имени поля формы
+```ts
+type TFormName = Exclude<keyof IBuyer, 'payment'>
+```
+
 #### Интерфейсы
 ##### Интерфейс продукта
 ```ts
@@ -164,6 +169,14 @@ interface IOrderRequest extends IBuyer {
 interface IOrderSuccess {
     id: string
     total: number
+}
+```
+
+##### Интерфейс данных поля инпута
+```ts
+interface IFormInput {
+    field: TFormName,
+    value: string
 }
 ```
 

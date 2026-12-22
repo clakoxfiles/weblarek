@@ -7,6 +7,7 @@ export interface IApi {
 
 export type TPayment = 'card' | 'cash' | ''
 export type ValidationErrors = Partial<Record<keyof IBuyer, string>>
+export type TFormName = Exclude<keyof IBuyer, 'payment'>
 
 export interface IProduct {
     id: string
@@ -37,4 +38,9 @@ export interface IOrderRequest extends IBuyer {
 export interface IOrderSuccess {
     id: string
     total: number
+}
+
+export interface IFormInput {
+    field: TFormName,
+    value: string
 }

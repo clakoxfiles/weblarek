@@ -1,6 +1,6 @@
 import './scss/styles.scss';
 
-import { IBuyer, IOrderRequest, IProduct, ValidationErrors } from './types';
+import { IBuyer, IOrderRequest, IProduct, ValidationErrors, IFormInput } from './types';
 
 // Models
 import { Products } from './components/models/Products';
@@ -174,14 +174,10 @@ events.on('order:payment-clicked', (payment: Partial<IBuyer>) => {
 
 // Данные из инпутов
 const formTypes: string[] = ['order', 'contacts']
-const inputFields = ['address', 'email', 'phone'] as const
 
 formTypes.forEach(type => {
-  events.on(`${type}:input`, (inputData: {field: string, value: string}) => {
-    const field = inputFields.find(name => name === inputData.field)
-    if (!field) return
-
-    buyer.setBuyerInfo({ [field]: inputData.value })
+  events.on<IFormInput>(`${type}:input`, (inputData: IFormInput) => {
+    buyer.setBuyerInfo({ [inputData.field]: inputData.value })
   })
 })
 
